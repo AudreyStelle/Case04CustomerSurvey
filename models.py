@@ -1,6 +1,6 @@
-from datetime import datetime
+# models.py
 from typing import Optional
-from pydantic import BaseModel, Field, EmailStr, validator
+from pydantic import BaseModel, Field, EmailStr
 
 class SurveySubmission(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
@@ -9,19 +9,17 @@ class SurveySubmission(BaseModel):
     consent: bool = Field(..., description="Must be true to accept")
     rating: int = Field(..., ge=1, le=5)
     comments: Optional[str] = Field(None, max_length=1000)
-  
+    user_agent: Optional[str] = None        # <-- new optional field
+    submission_id: Optional[str] = None    # <-- optional incoming submission_id
 
-    @validator("comments")
-    def _strip_comments(cls, v):
-        return v.strip() if isinstance(v, str) else v
-
-    @validator("consent")
-    def _must_consent(cls, v):
-        if v is not True:
-            raise ValueError("consent must be true")
-        return v
-        
-#Good example of inheritance
-class StoredSurveyRecord(SurveySubmission):
-    received_at: datetime
-    ip: str
+class StoredSurveyRecord(BaseModel):
+    name: str
+    email: str          # <-- hashed (SHA-256 hex string)
+    age: str            # <-- hashed (SHA-256 hex string)
+    consent: bool
+    rating: int
+    comments: Optional[str]
+    user_agent: Optional[str]
+    submission_id: str
+    timestamp: str
+ 
